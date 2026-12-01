@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -13,9 +12,9 @@
 <body>
   <header class="kopf">
     <div class="krone" aria-hidden="true">♛</div>
-    <p class="kleiner-titel">Ein winterliches Märchen</p>
+    <p class="kleiner-titel">Das langersehnte winterliche Märchen</p>
     <h1>Die Weihnachtsbäckerin<br>des Grafen</h1>
-    <p class="untertitel">Ein Adventskalender von Linda</p>
+    <p class="untertitel">Ein Adventskalender von Linda, der noch nicht ganz fertig ist.</p>
   </header>
 
   <main>
@@ -52,15 +51,16 @@
       <div class="platz">
         <p class="dorf-name">Willkommen in Bad Werdenich</p>
         <p class="dorf-text">
-          Zwischen alten Gassen, Weihnachtsmärkten und Schlossmauern wird die Liebe ein Teil von dir. 
+          Auf Cecilia Bauer und Leopold von Werdenich warten kalte und verschneite Tage gefüllt mit alten Wunden, Geldkrisen und Liebesrausch.
+        </p>
       </div>
     </section>
 
     <section class="kalender">
-      <p class="kapitel-zeile">24 kleine Türen · 24 Kapitel</p>
-      <h2>Öffne ein Plätzchen</h2>
+      <p class="kapitel-zeile">24 Plätzchen · 24 Kapitel</p>
+      <h2>Öffne jeden Tag ein Plätzchen</h2>
       <p class="erklaerung">
-        Jeden Tag wartet ein neues Stück der Geschichte auf dich.
+        Jeden Tag wartet - vielleicht - ein neues Kapitel auf dich.
       </p>
 
       <div id="adventskalender" class="plaetzchen-raster">
@@ -68,28 +68,56 @@
       </div>
 
       <p class="fussnote">
-        ✧ Mach es dir gemütlich und tauche ein in unser Wintermärchen. ✧
+        ✧ Lieben Dank an meine treuen Fans. ✧
+      </p>
+      <p class="fussnote">
+        Danke an Ami, weil das hier eigentlich schon letztes Jahr starten sollte.
+      </p>
+      <p class="fussnote">
+        Danke an Francia, weil sie immer so exited war.
+      </p>
+      <p class="fussnote">
+        Und danke an Johannes, der unbezahlt das ganze hier lektorieren darf. Bei Fehlern bitte ihm melden. Ich bin fehlerlos.
       </p>
     </section>
   </main>
 
   <footer>
-    <p>Mit Liebe gebacken und erzählt ♡</p>
-    <p>Die Weihnachtsbäckerin des Grafen</p>
+    <p>Die Weihnachtsbäckerin des Grafen♡</p>
+    <p>Parallelen zur echten Welt sind völlig frei erfunden oder ich kann in die Zukunft sehen idk</p>
   </footer>
 
+
+<!-- Playlist-Stern: bei href den Spotify-Link der Playlist eintragen -->
+<a
+  id="playlist-stern"
+  class="playlist-stern"
+  href="HIER-SPOTIFY-LINK-EINFUEGEN"
+  target="_blank"
+  rel="noopener"
+  aria-label="Weihnachtsplaylist auf Spotify öffnen"
+>
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <polygon
+      fill="currentColor"
+      points="50.0,2.0 54.2,39.8 71.2,28.8 60.2,45.8 98.0,50.0 60.2,54.2 71.2,71.2 54.2,60.2 50.0,98.0 45.8,60.2 28.8,71.2 39.8,54.2 2.0,50.0 39.8,45.8 28.8,28.8 45.8,39.8"
+    />
+  </svg>
+  <span>Playlist</span>
+</a>
 
 <dialog id="lese-fenster" class="lese-fenster">
   <div class="lese-kopf">
     <span class="lese-kopf-leer"></span>
 
     <div class="lese-aktionen">
-     <button
-  id="lesezeichen-speichern"
-  type="button"
-  aria-pressed="false"
->  🔖 Lesezeichen setzen
-</button>
+      <button
+        id="lesezeichen-speichern"
+        type="button"
+        aria-pressed="false"
+      >
+        🔖 Lesezeichen setzen
+      </button>
       <button id="lese-schliessen" type="button" aria-label="Schließen">
         ✕
       </button>
@@ -122,4 +150,3 @@
 </dialog>
 </body>
 </html>
-<span class="lese-kopf-leer">Kapitel 1</span>

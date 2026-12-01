@@ -1,4 +1,3 @@
-
 const kalender = document.getElementById("adventskalender");
 
 const leseFenster = document.getElementById("lese-fenster");
@@ -8,36 +7,77 @@ const zurueckButton = document.getElementById("seite-zurueck");
 const weiterButton = document.getElementById("seite-weiter");
 const leseSchliessen = document.getElementById("lese-schliessen");
 
+let aktuellesKapitel = 1;
 let aktuelleSeite = 1;
-const anzahlSeiten = 8;
+
+// Die Seitenzahl pro Kapitel wird automatisch ermittelt:
+// Das Script prüft, ob kapitel/kapitel-<Kapitel>-seite-1.png, -seite-2.png ...
+// existieren, und zählt, wie viele lückenlos vorhanden sind.
+// Neues Kapitel = einfach die PNGs in den Ordner "kapitel" hochladen.
+const seitenProKapitel = {};
+
+function anzahlSeiten() {
+  return seitenProKapitel[aktuellesKapitel];
+}
+
+function bildExistiert(url) {
+  return new Promise((resolve) => {
+    const test = new Image();
+    test.onload = () => resolve(true);
+    test.onerror = () => resolve(false);
+    test.src = url;
+  });
+}
+
+async function ermittleSeitenanzahl(kapitel) {
+  if (seitenProKapitel[kapitel]) return seitenProKapitel[kapitel];
+
+  let anzahl = 0;
+  while (
+    anzahl < 200 &&
+    await bildExistiert(`kapitel/kapitel-${kapitel}-seite-${anzahl + 1}.png`)
+  ) {
+    anzahl++;
+  }
+
+  if (anzahl > 0) seitenProKapitel[kapitel] = anzahl;
+  return anzahl;
+}
 
 function zeigeSeite() {
-  seitenBild.src = `kapitel/kapitel-1-seite-${aktuelleSeite}.png`;
-  seitenBild.alt = `Kapitel 1, Seite ${aktuelleSeite}`;
-  seitenzahl.textContent = `Seite ${aktuelleSeite} von ${anzahlSeiten}`;
+  seitenBild.src = `kapitel/kapitel-${aktuellesKapitel}-seite-${aktuelleSeite}.png`;
+  seitenBild.alt = `Kapitel ${aktuellesKapitel}, Seite ${aktuelleSeite}`;
+  seitenzahl.textContent = `Seite ${aktuelleSeite} von ${anzahlSeiten()}`;
 
   zurueckButton.disabled = aktuelleSeite === 1;
-  weiterButton.disabled = aktuelleSeite === anzahlSeiten;
+  weiterButton.disabled = aktuelleSeite === anzahlSeiten();
   lesezeichenAktualisieren();
 }
 
 
-function oeffneLesefenster() {
+function oeffneLesefenster(kapitel) {
+  aktuellesKapitel = kapitel;
+
+  // Überschrift im Lesefenster an das Kapitel anpassen
+  kapitelUeberschrift.textContent = `Kapitel ${kapitel}`;
+  const lesekopf = document.querySelector("#lese-fenster .lese-kopf");
+  if (lesekopf) lesekopf.dataset.kapitel = kapitel;
+
   const lesezeichen = lesezeichenLaden();
 
   if (
     lesezeichen &&
-    lesezeichen.kapitel === 1 &&
+    lesezeichen.kapitel === aktuellesKapitel &&
     Number.isInteger(lesezeichen.seite) &&
     lesezeichen.seite >= 1 &&
-    lesezeichen.seite <= anzahlSeiten
+    lesezeichen.seite <= anzahlSeiten()
   ) {
     aktuelleSeite = lesezeichen.seite;
   } else {
     aktuelleSeite = 1;
   }
 
-    zeigeSeite();
+  zeigeSeite();
   leseFenster.showModal();
 
   requestAnimationFrame(() => {
@@ -51,6 +91,39 @@ function schliesseLesefenster() {
   leseFenster.close();
   seitenBild.src = "";
 }
+
+// ---- Türchen nach Datum sperren ----
+// Türchen N öffnet sich ab 00:00 Uhr (Berliner Zeit) am N. Dezember.
+const ADVENTSJAHR = 2026;
+
+function berlinDatum() {
+  const teile = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric"
+  }).formatToParts(new Date());
+
+  const wert = (typ) => Number(teile.find((t) => t.type === typ).value);
+  return { jahr: wert("year"), monat: wert("month"), tag: wert("day") };
+}
+
+// Bis zu welchem Türchen ist heute freigeschaltet?
+// Zum Testen: an die Adresse ?tag=5 anhängen, dann verhält sich die Seite wie am 5. Dezember.
+function aktuellerAdventstag() {
+  const vorschau = Number(new URLSearchParams(location.search).get("tag"));
+  if (Number.isInteger(vorschau) && vorschau >= 1 && vorschau <= 24) {
+    return vorschau;
+  }
+
+  const { jahr, monat, tag } = berlinDatum();
+  if (jahr > ADVENTSJAHR) return 24;
+  if (jahr < ADVENTSJAHR) return 0;
+  if (monat < 12) return 0;
+  return tag;
+}
+
+const tuerchen = [];
 
 for (let nummer = 1; nummer <= 24; nummer++) {
   const plaetzchen = document.createElement("button");
@@ -67,16 +140,38 @@ for (let nummer = 1; nummer <= 24; nummer++) {
     >
   `;
 
-  plaetzchen.addEventListener("click", () => {
-    if (nummer === 1) {
-      oeffneLesefenster();
+  plaetzchen.addEventListener("click", async () => {
+    if (nummer > aktuellerAdventstag()) {
+      alert(`Dieses Türchen öffnet sich am ${nummer}. Dezember um 00:00 Uhr.`);
+      return;
+    }
+
+    const anzahl = await ermittleSeitenanzahl(nummer);
+
+    if (anzahl > 0) {
+      oeffneLesefenster(nummer);
     } else {
       alert("Dieses Kapitel wird bald verfügbar sein.");
     }
   });
 
   kalender.appendChild(plaetzchen);
+  tuerchen.push({ nummer, element: plaetzchen });
 }
+
+function tuerchenAktualisieren() {
+  const heute = aktuellerAdventstag();
+
+  for (const { nummer, element } of tuerchen) {
+    const gesperrt = nummer > heute;
+    element.classList.toggle("plaetzchen-gesperrt", gesperrt);
+    element.setAttribute("aria-disabled", String(gesperrt));
+  }
+}
+
+tuerchenAktualisieren();
+// Falls die Seite über Mitternacht offen bleibt, öffnen sich neue Türchen von selbst.
+setInterval(tuerchenAktualisieren, 30000);
 
 zurueckButton.addEventListener("click", () => {
   if (aktuelleSeite > 1) {
@@ -86,7 +181,7 @@ zurueckButton.addEventListener("click", () => {
 });
 
 weiterButton.addEventListener("click", () => {
-  if (aktuelleSeite < anzahlSeiten) {
+  if (aktuelleSeite < anzahlSeiten()) {
     aktuelleSeite++;
     zeigeSeite();
   }
@@ -122,7 +217,7 @@ function lesezeichenAktualisieren() {
 
   const istGespeichert =
     lesezeichen !== null &&
-    lesezeichen.kapitel === 1 &&
+    lesezeichen.kapitel === aktuellesKapitel &&
     lesezeichen.seite === aktuelleSeite;
 
   lesezeichenKnopf.setAttribute(
@@ -140,7 +235,7 @@ function lesezeichenSpeichern() {
 
   const istBereitsGespeichert =
     lesezeichen !== null &&
-    lesezeichen.kapitel === 1 &&
+    lesezeichen.kapitel === aktuellesKapitel &&
     lesezeichen.seite === aktuelleSeite;
 
   try {
@@ -150,7 +245,7 @@ function lesezeichenSpeichern() {
       localStorage.setItem(
         lesezeichenSchluessel,
         JSON.stringify({
-          kapitel: 1,
+          kapitel: aktuellesKapitel,
           seite: aktuelleSeite
         })
       );
@@ -175,17 +270,17 @@ function gespeicherteSeiteOeffnen() {
 
   if (
     lesezeichen &&
-    lesezeichen.kapitel === 1 &&
+    lesezeichen.kapitel === aktuellesKapitel &&
     Number.isInteger(lesezeichen.seite) &&
     lesezeichen.seite >= 1 &&
-    lesezeichen.seite <= anzahlSeiten
+    lesezeichen.seite <= anzahlSeiten()
   ) {
     aktuelleSeite = lesezeichen.seite;
   } else {
     aktuelleSeite = 1;
   }
 
-seitenzahl.textContent = `Seite ${aktuelleSeite} von ${anzahlSeiten}`;
+seitenzahl.textContent = `Seite ${aktuelleSeite} von ${anzahlSeiten()}`;
 lesezeichenAktualisieren();
 }
 function leseKopfAusrichten() {
@@ -200,12 +295,15 @@ function leseKopfAusrichten() {
 
   // Tatsächliche Breite der sichtbaren Kapitelbox ermitteln
   const stil = getComputedStyle(kopf, "::before");
+  // Ist die Kapitelbox ausgeblendet, nimmt sie keinen Platz ein
   const kapitelBreite =
-    parseFloat(stil.width) +
-    parseFloat(stil.paddingLeft) +
-    parseFloat(stil.paddingRight) +
-    parseFloat(stil.borderLeftWidth) +
-    parseFloat(stil.borderRightWidth);
+    stil.content === "none" || stil.display === "none"
+      ? 0
+      : (parseFloat(stil.width) || 0) +
+        (parseFloat(stil.paddingLeft) || 0) +
+        (parseFloat(stil.paddingRight) || 0) +
+        (parseFloat(stil.borderLeftWidth) || 0) +
+        (parseFloat(stil.borderRightWidth) || 0);
 
   const links = b.left - kapitelBreite - kopf.getBoundingClientRect().left;
   const rechts = a.left - b.right;

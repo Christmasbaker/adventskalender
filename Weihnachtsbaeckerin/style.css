@@ -872,7 +872,7 @@ footer {
 }
 
 .lese-kopf::before {
-  content: "Kapitel 1";
+  content: "Kapitel " attr(data-kapitel);
   font-family: "Times New Roman", serif;
   font-size: 1rem;
 }
@@ -1045,7 +1045,7 @@ footer {
 
 /* Box für die Kapitelzahl links */
 .lese-kopf::before {
-  content: "Kapitel 1";
+  content: "Kapitel " attr(data-kapitel);
   display: inline-block;
   padding: 8px 14px;
   border: 1px solid #e7c58b;
@@ -1093,7 +1093,7 @@ footer {
 
 /* Kapitelbox */
 #lese-fenster .lese-kopf::before {
-  content: "Kapitel 1";
+  content: "Kapitel " attr(data-kapitel);
   flex-shrink: 0;
 }
 
@@ -1134,7 +1134,7 @@ footer {
 
 /* Kapitel-Box links */
 #lese-fenster .lese-kopf-leer::after {
-  content: "Kapitel 1";
+  content: "Kapitel " attr(data-kapitel);
   display: inline-block;
   padding: 8px 14px;
   border: 1px solid #c9b58c;
@@ -1207,4 +1207,85 @@ footer {
 #lese-fenster .lese-kopf::before,
 #lese-fenster .lese-aktionen {
   pointer-events: auto;
+}
+/* Danksagungen: engerer Abstand zwischen den Zeilen */
+.fussnote + .fussnote {
+  margin-top: 8px;
+}
+
+/* Kapitelbox und Lesezeichen im Lesefenster ausgeblendet */
+#lese-fenster .lese-kopf::before {
+  content: none;
+  display: none;
+}
+
+#lese-fenster #lesezeichen-speichern {
+  display: none;
+}
+
+/* Gesperrte Türchen (noch nicht am Datum) */
+.plaetzchen.plaetzchen-gesperrt {
+  filter: grayscale(0.85) brightness(0.7);
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.plaetzchen.plaetzchen-gesperrt:hover {
+  transform: none;
+  filter: grayscale(0.85) brightness(0.7);
+}
+
+/* Schneeflocke mit Link zur Spotify-Playlist, oben links im Kopfbereich */
+.playlist-stern {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--gold);
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.playlist-stern img,
+.playlist-stern svg {
+  display: block;
+  width: clamp(56px, 11vw, 96px);
+  height: clamp(56px, 11vw, 96px);
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(231, 197, 139, 0.55));
+}
+
+/* Platzhalter nur zeigen, wenn das Bild fehlt */
+.playlist-stern .flocke-reserve {
+  display: none;
+}
+
+.playlist-stern.ohne-bild img {
+  display: none;
+}
+
+.playlist-stern.ohne-bild .flocke-reserve {
+  display: block;
+}
+
+.playlist-stern span {
+  color: #fff0ce;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+}
+
+.playlist-stern:hover {
+  transform: scale(1.08) rotate(6deg);
+}
+
+.playlist-stern:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+  border-radius: 8px;
 }
